@@ -1,0 +1,98 @@
+<pre></pre>
+<canvas></canvas>
+<video autoplay controls>vid</video>
+<style>
+video {
+  -moz-transform: scaleX(-1);
+  -o-transform: scaleX(-1);
+  -webkit-transform: scaleX(-1);
+  transform: scaleX(-1);
+  filter: FlipH;
+  -ms-filter: "FlipH";
+}
+video, canvas { 
+  border: solid 1px red;
+}
+</style>
+
+<script>
+window.URL = window.URL || window.webkitURL;
+navigator.getUserMedia = 
+  navigator.getUserMedia || 
+  navigator.webkitGetUserMedia ||
+  navigator.mozGetUserMedia ||
+  navigator.msGetUserMedia;
+
+window.requestAnimationFrame =
+  window.requestAnimationFrame ||
+  window.webkitRequestAnimationFrame ||
+  window.mozRequestAnimationFrame ||
+  window.oRequestAnimationFrame ||
+  window.msRequestAnimationFrame;
+
+var pre = document.querySelector('pre');
+var video = document.querySelector('video');
+var canvas = document.querySelector('canvas');
+
+function onFailSoHard(e) {
+  console.log(e)
+  debugger;
+}
+if (navigator.getUserMedia) {
+  navigator.getUserMedia({audio: false, video: true}, function (stream) {
+      video.src = window.URL.createObjectURL(stream);
+      video.onloadedmetadata = function(e) {
+        console.log("META", e)
+      };
+      requestAnimationFrame(tick);
+    }, onFailSoHard);
+} else {
+  video.src = 'somevideo.webm'; // fallback.
+}
+
+var W = 80;
+var H = 25;
+var SX = 1, SY = 1, N = 1;
+function tick() {
+  requestAnimationFrame(tick);
+  if (canvas.width != video.videoWidth) {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    SX = (canvas.width / W) >> 0;
+    SY = (canvas.height / H) >> 0;
+    N = SX * SY;
+  }
+  var ctx = canvas.getContext('2d');
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+  if (!canvas.width) return;
+  var ascii = "";
+  var pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  for (var y = 0; y < H; ++y) {
+    for (var x = 0; x < W; ++x) {
+      var r = 0, g = 0, b = 0;
+      for (var j = 0; j < SY; ++j) {
+        for (var i = 0; i < SX; ++i) {
+          var p = 4 * ((x * SX + i) + canvas.width * (y * SY + j));
+          r += pixels.data[p++];
+          g += pixels.data[p++];
+          b += pixels.data[p];
+        }
+      }
+      var v = (r + g + b) / (N * 3);
+      var c = 
+        v > 230 ? "`" : 
+        v > 200 ? "'" :
+        v > 160 ? ";" :
+        v > 120 ? "O" :
+        v > 80 ? "8" :
+        v > 40 ? "N" :
+        "M";
+      ascii += c;
+    }
+    ascii += '\n';
+  }
+  pre.innerText = ascii;
+}
+
+</script>
