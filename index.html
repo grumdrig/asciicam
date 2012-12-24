@@ -103,8 +103,8 @@ function tick() {
           b += pixels.data[p];
         }
       }
-      var v = 1 - (r + g + b) / (255 * N * 3);
-      v *= v;
+      var v = (r + g + b) / (255 * N * 3);
+      v = 1 - Math.pow(v, 0.45);
       for (var id = 0; id < densities.length-1; ++id) {
         if (v + v < densities[id][1] + densities[id+1][1]) {
           var c = densities[id][0];
