@@ -1,20 +1,35 @@
-<pre></pre>
-<canvas></canvas>
-<video autoplay controls>vid</video>
+<!DOCTYPE html>
+<head><title>ASCIIcam</title>
 <style>
-video {
-  -moz-transform: scaleX(-1);
-  -o-transform: scaleX(-1);
-  -webkit-transform: scaleX(-1);
-  transform: scaleX(-1);
-  filter: FlipH;
-  -ms-filter: "FlipH";
-}
 video, canvas { 
   border: solid 1px red;
   display: none;
 }
+pre {
+  display: inline-block;
+  margin: 0 auto;
+  padding: 0;
+}
+#outer {
+  margin: 0 auto;
+  width: 100%;
+  text-align: center;
+}
+* {
+  font: 14px monospace;
+}
+body {
+  width: 100%;
+}
 </style>
+</head>
+<body>
+<div id="outer">
+<pre id="ascii"></pre>
+<pre id="fps"></pre>
+</div>
+<canvas></canvas>
+<video autoplay>vid</video>
 
 <script>
 window.URL = window.URL || window.webkitURL;
@@ -31,9 +46,10 @@ window.requestAnimationFrame =
   window.oRequestAnimationFrame ||
   window.msRequestAnimationFrame;
 
-var pre = document.querySelector('pre');
+var pre = document.querySelector('#ascii');
 var video = document.querySelector('video');
 var canvas = document.querySelector('canvas');
+var fps = document.querySelector('#fps');
 
 var densities = [[" ", 0.0000],
                  ["`", 0.0946],
@@ -149,7 +165,7 @@ if (navigator.getUserMedia) {
   video.src = 'somevideo.webm'; // fallback.
 }
 
-var W = 79;
+var W = 80;
 var H = 32;
 var SX = 1, SY = 1, N = 1;
 var start = +new Date();
@@ -188,12 +204,17 @@ function tick() {
       }
       ascii += c;
     }
-    ascii += '\n';
+    if (y < H-1)
+      ascii += '\n';
   }
+  pre.innerText = ascii;
   var end = +new Date();
   var elapsed = end - start;
   start = end;
-  pre.innerText = ascii + Math.round(1000/elapsed) + ' FPS';
+  var f = Array(W).join(' ') + Math.round(1000/elapsed) + ' FPS';
+  f = f.substr(f.length - W + 1);
+  fps.innerText = f;
 }
 
 </script>
+</body>
