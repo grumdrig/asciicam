@@ -44,6 +44,8 @@ var video = document.querySelector('video');
 var canvas = document.querySelector('canvas');
 var fps = document.querySelector('#fps');
 
+var monos = " ,._-ivg-cis=ezm'!/2!]/d/(/KY4ZW`\\|L\\\\)G!t[b+NDW~T7XVYZ8f5PK*MA@";
+
 var densities = [[" ", 0.0000],
                  ["`", 0.0946],
                  ["~", 0.2195],
@@ -92,6 +94,19 @@ function tick() {
   ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
   if (!canvas.width) return;
+
+  pre.innerText = hiresmono(ctx);
+
+  var end = +new Date();
+  var elapsed = end - start;
+  start = end;
+
+  var f = Array(W).join(' ') + Math.round(1000/elapsed) + ' FPS';
+  f = f.substr(f.length - W + 1);
+  fps.innerText = f;
+}
+
+function greyscale(ctx) {
   var ascii = "";
   var pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
   for (var y = 0; y < H; ++y) {
@@ -118,14 +133,36 @@ function tick() {
     if (y < H-1)
       ascii += '\n';
   }
-  pre.innerText = ascii;
-  var end = +new Date();
-  var elapsed = end - start;
-  start = end;
+  return ascii;
+}
 
-  var f = Array(W).join(' ') + Math.round(1000/elapsed) + ' FPS';
-  f = f.substr(f.length - W + 1);
-  fps.innerText = f;
+function hiresmono(ctx) {
+  var ascii = "";
+  var pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  var bins = Array(6);
+  for (var y = 0; y < H; ++y) {
+    for (var x = 0; x < W; ++x) {
+      bins[0]=bins[1]=bins[2]=bins[3]=bins[4]=bins[5]=0
+      var r = 0, g = 0, b = 0;
+      for (var j = 0; j < SY; ++j) {
+        for (var i = 0; i < SX; ++i) {
+          var b = ((3*j/SY) << 1) + (2*i/SX << 0);
+          var p = 4 * ((x * SX + i) + canvas.width * (y * SY + j));
+          bins[b] += pixels.data[p++] + pixels.data[p++] + pixels.data[p++];
+        }
+      }
+      var threshold = (Math.max.apply(null, bins) + 
+                       Math.min.apply(null, bins)) / 2;
+      var mask = 0;
+      for (var b = 0; b < 6; ++b)
+        if (bins[b] > threshold)
+          mask |= 1 << b;
+      ascii += monos[mask];
+    }
+    if (y < H-1)
+      ascii += '\n';
+  }
+  return ascii;
 }
 
 </script>
