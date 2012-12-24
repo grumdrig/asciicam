@@ -59,10 +59,6 @@ var densities = [[" ", 0.0000],
                  ['ERRR', 100],
                  ];
 
-function onFailSoHard(e) {
-  console.log(e)
-  debugger;
-}
 if (navigator.getUserMedia) {
   navigator.getUserMedia({audio: false, video: true}, function (stream) {
       video.src = window.URL.createObjectURL(stream);
@@ -70,9 +66,11 @@ if (navigator.getUserMedia) {
         console.log("META", e)
       };
       requestAnimationFrame(tick);
-    }, onFailSoHard);
+    }, function (err) {
+      pre.innerText = "KER-BLOOIE!\n\nCouldn't grab the camera feed; not sure why not.\nDid you deny access to it?\nDo you even have a camera attached?";
+    })
 } else {
-  video.src = 'somevideo.webm'; // fallback.
+  pre.innerText = "KER-POW!\n\nIt seems your browser doesn't support webcam video capture.\nTry Google Chrome, perhaps.";
 }
 
 var W = 80;
