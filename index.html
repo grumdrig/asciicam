@@ -59,6 +59,8 @@ var densities = [[" ", 0.0000],
                  ['ERRR', 100],
                  ];
 
+var pow = Math.pow;  // legend says this speeds things up
+
 if (navigator.getUserMedia) {
   navigator.getUserMedia({audio: false, video: true}, function (stream) {
       video.src = window.URL.createObjectURL(stream);
@@ -104,7 +106,7 @@ function tick() {
         }
       }
       var v = (r + g + b) / (255 * N * 3);
-      v = 1 - Math.pow(v, 0.45);
+      v = 1 - pow(v, 0.45);
       for (var id = 0; id < densities.length-1; ++id) {
         if (v + v < densities[id][1] + densities[id+1][1]) {
           var c = densities[id][0];
@@ -120,6 +122,7 @@ function tick() {
   var end = +new Date();
   var elapsed = end - start;
   start = end;
+
   var f = Array(W).join(' ') + Math.round(1000/elapsed) + ' FPS';
   f = f.substr(f.length - W + 1);
   fps.innerText = f;
