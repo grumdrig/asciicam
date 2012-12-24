@@ -152,6 +152,7 @@ if (navigator.getUserMedia) {
 var W = 79;
 var H = 32;
 var SX = 1, SY = 1, N = 1;
+var start = +new Date();
 function tick() {
   requestAnimationFrame(tick);
   if (canvas.width != video.videoWidth) {
@@ -189,7 +190,10 @@ function tick() {
     }
     ascii += '\n';
   }
-  pre.innerText = ascii;
+  var end = +new Date();
+  var elapsed = end - start;
+  start = end;
+  pre.innerText = ascii + Math.round(1000/elapsed) + ' FPS';
 }
 
 </script>
