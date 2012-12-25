@@ -105,7 +105,14 @@ function noise(ctx) {
   var ascii = "";
   var err = (ERROR||"").split('\n');
   var errline = (H >> 1) - (H >> 3);
-  var palette = "   ```.',";
+  var C = 5000;
+  var P = 0.75;
+  var t = (((+new Date() % C) / C) - P) / (1-P);
+  if (t > 0) {
+    errline = ((errline + H - t * H) >> 0) % H;
+    console.log(errline);
+  }
+  var palette = "   ```.',";  var palette = "   ```.',";
   for (var y = 0; y < H; ++y) {
     var line = "";
     for (var x = W-1; x >= 0; --x)
@@ -118,7 +125,9 @@ function noise(ctx) {
 
 function embedstr(line, mid) {
   if (!mid || !mid.length) return line;
+  mid = ' ' + mid + ' ';
   var s = (line.length - mid.length) >> 1;
+  s = (s + Math.random() * 1.1 - 0.05) >> 0;
   return line.substr(0, s) + mid + line.substr(s + mid.length);
 }
 
