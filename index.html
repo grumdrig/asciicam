@@ -96,11 +96,12 @@ function tick() {
   var elapsed = end - start;
   start = end;
 
-  var g = 'Gamma [+/-] ' + GAMMA.toFixed(2) + ' &middot; ';
-  g += (video.paused ? '[P]lay ' : '[P]ause') + ' &middot; ';
-  var f = Array(W).join(' ') + Math.round(1000/elapsed) + ' FPS';
-  f = f.substr(f.length - W + g.length);
-  fps.innerHTML = g + f;
+  var f = Array(3).join('0') + Math.round(1000/elapsed) + ' FPS';
+  f = f.substr(f.length - 7);
+  var g = 'GAMMA [+/-] ' + GAMMA.toFixed(2) + ' ' + Array(56).join('.') + ' ' + f;
+  if (canvas.width)
+    g = embedstr(g, video.paused ? ' UN[P]AUSE ' : '.. [P]AUSE ', '');
+  fps.innerHTML = g;
 }
 
 function noise(ctx) {
@@ -119,17 +120,18 @@ function noise(ctx) {
     var line = "";
     for (var x = W-1; x >= 0; --x)
       line += palette[(Math.pow(Math.random(), GAMMA) * palette.length) >> 0];  
-    line = embedstr(line, msg[y - msgline]);
+    line = embedstr(line, msg[y - msgline], ' ', true);
     ascii += line + '\n';
   }
   return ascii;
 }
 
-function embedstr(line, mid) {
+function embedstr(line, mid, margin, skzzt) {
   if (!mid || !mid.length) return line;
-  mid = ' ' + mid + ' ';
+  mid = margin + mid + margin;
   var s = (line.length - mid.length) >> 1;
-  s = (s + Math.random() * 1.1 - 0.05) >> 0;
+  if (skzzt)
+    s = (s + Math.random() * 1.1 - 0.05) >> 0;
   return line.substr(0, s) + mid + line.substr(s + mid.length);
 }
 
