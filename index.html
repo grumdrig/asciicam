@@ -51,17 +51,19 @@ var palette = " `~:*iVOEM";
 var pow = Math.pow;  // legend says this speeds things up
 
 var GAMMA = 0.45;
-var ERROR;
+var MESSAGE;
 
 function go() {
+  MESSAGE = "SKZZZTssTKHHHKHHhhh\n\nAttempting to access camera feed...";
   if (navigator.getUserMedia) {
     navigator.getUserMedia({audio: false, video: true}, function (stream) {
         video.src = window.URL.createObjectURL(stream);
+        MESSAGE = null;
       }, function (err) {
-        ERROR = "KER-BLOOIE!\n\nCouldn't grab the camera feed; not sure why not.\nDid you deny access to it?\nDo you even have a camera attached?";
+        MESSAGE = "KER-BLOOIE!\n\nCouldn't grab the camera feed; not sure why not.\nDid you deny access to it?\nDo you even have a camera attached?";
       })
       } else {
-    ERROR = "KER-POW!\n\nIt seems your browser doesn't support webcam video capture.\nTry Google Chrome, perhaps.";
+    MESSAGE = "KER-POW!\n\nIt seems your browser doesn't support webcam video capture.\nTry Google Chrome, perhaps.";
   }
 }
 
@@ -85,7 +87,7 @@ function tick() {
   var ctx = canvas.getContext('2d');
   ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-  if (ERROR || !canvas.width)
+  if (MESSAGE || !canvas.width)
     pre.innerText = noise(ctx);
   else if (!video.paused)
     pre.innerText = greyscale(ctx);
@@ -103,7 +105,7 @@ function tick() {
 
 function noise(ctx) {
   var ascii = "";
-  var err = (ERROR||"").split('\n');
+  var err = (MESSAGE||"").split('\n');
   var errline = (H >> 1) - (H >> 3);
   var C = 5000;
   var P = 0.75;
