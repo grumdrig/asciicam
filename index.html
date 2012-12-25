@@ -105,21 +105,21 @@ function tick() {
 
 function noise(ctx) {
   var ascii = "";
-  var err = (MESSAGE||"").split('\n');
-  var errline = (H >> 1) - (H >> 3);
+  var msg = (MESSAGE||"").split('\n');
+  var msgline = (H >> 1) - (H >> 3);
   var C = 5000;
   var P = 0.75;
   var t = (((+new Date() % C) / C) - P) / (1-P);
   if (t > 0) {
-    errline = ((errline + H - t * H) >> 0) % H;
-    console.log(errline);
+    msgline = ((msgline + H - t * H) >> 0) % H;
+    console.log(msgline);
   }
   var palette = "   ```.',";  var palette = "   ```.',";
   for (var y = 0; y < H; ++y) {
     var line = "";
     for (var x = W-1; x >= 0; --x)
-      line += palette[(Math.pow(Math.random(), GAMMA) * palette.length) >> 0];
-    line = embedstr(line, err[y - errline]);
+      line += palette[(Math.pow(Math.random(), GAMMA) * palette.length) >> 0];  
+    line = embedstr(line, msg[y - msgline]);
     ascii += line + '\n';
   }
   return ascii;
