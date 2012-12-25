@@ -19,7 +19,7 @@ video, canvas { display: none; }
 <body>
 <div id="outer">
 <pre id="ascii"></pre><br>
-<pre id="fps"></pre>
+<div id="fps"></div>
 </div>
 <canvas></canvas>
 <video autoplay>vid</video>
@@ -51,16 +51,17 @@ var palette = " `~:*iVOEM";
 var pow = Math.pow;  // legend says this speeds things up
 
 var GAMMA = 0.45;
+var ERROR;
 
 function go() {
   if (navigator.getUserMedia) {
     navigator.getUserMedia({audio: false, video: true}, function (stream) {
         video.src = window.URL.createObjectURL(stream);
       }, function (err) {
-        pre.innerText = "KER-BLOOIE!\n\nCouldn't grab the camera feed; not sure why not.\nDid you deny access to it?\nDo you even have a camera attached?";
+        ERROR = "KER-BLOOIE!\n\nCouldn't grab the camera feed; not sure why not.\nDid you deny access to it?\nDo you even have a camera attached?";
       })
       } else {
-    pre.innerText = "KER-POW!\n\nIt seems your browser doesn't support webcam video capture.\nTry Google Chrome, perhaps.";
+    ERROR = "KER-POW!\n\nIt seems your browser doesn't support webcam video capture.\nTry Google Chrome, perhaps.";
   }
 }
 
@@ -84,7 +85,9 @@ function tick() {
   var ctx = canvas.getContext('2d');
   ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-  if (!canvas.width)
+  if (ERROR)
+    pre.innerText = ERROR;
+  else if (!canvas.width)
     pre.innerText = noise(ctx);
   else if (!video.paused)
     pre.innerText = greyscale(ctx);
@@ -93,11 +96,11 @@ function tick() {
   var elapsed = end - start;
   start = end;
 
-  var g = 'GAMMA [+/-] ' + GAMMA.toFixed(2) + '    ';
-  g += (video.paused ? '[P]LAY ' : '[P]AUSE') + '    ';
+  var g = 'Gamma [+/-] ' + GAMMA.toFixed(2) + ' &middot; ';
+  g += (video.paused ? '[P]lay ' : '[P]ause') + ' &middot; ';
   var f = Array(W).join(' ') + Math.round(1000/elapsed) + ' FPS';
   f = f.substr(f.length - W + g.length);
-  fps.innerText = g + f;
+  fps.innerHTML = g + f;
 }
 
 function noise(ctx) {
