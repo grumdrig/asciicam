@@ -85,9 +85,7 @@ function tick() {
   var ctx = canvas.getContext('2d');
   ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-  if (ERROR)
-    pre.innerText = ERROR;
-  else if (!canvas.width)
+  if (ERROR || !canvas.width)
     pre.innerText = noise(ctx);
   else if (!video.paused)
     pre.innerText = greyscale(ctx);
@@ -105,14 +103,23 @@ function tick() {
 
 function noise(ctx) {
   var ascii = "";
+  var err = (ERROR||"").split('\n');
+  var errline = (H >> 1) - (H >> 3);
   var palette = "   ```.',";
   for (var y = 0; y < H; ++y) {
+    var line = "";
     for (var x = W-1; x >= 0; --x)
-      ascii += palette[(Math.pow(Math.random(), GAMMA) * palette.length) >> 0];
-    if (y < H-1)
-      ascii += '\n';
+      line += palette[(Math.pow(Math.random(), GAMMA) * palette.length) >> 0];
+    line = embedstr(line, err[y - errline]);
+    ascii += line + '\n';
   }
   return ascii;
+}
+
+function embedstr(line, mid) {
+  if (!mid || !mid.length) return line;
+  var s = (line.length - mid.length) >> 1;
+  return line.substr(0, s) + mid + line.substr(s + mid.length);
 }
 
 function greyscale(ctx) {
