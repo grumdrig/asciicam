@@ -18,7 +18,7 @@ pre {
 </head>
 <body>
 <div id="outer">
-<pre id="ascii"></pre>
+<pre id="ascii"></pre><br>
 <pre id="fps"></pre>
 </div>
 <canvas></canvas>
@@ -46,9 +46,11 @@ var fps = document.querySelector('#fps');
 
 var monos = " ,._-ivg-cis=ezm'!/2!]/d/(/KY4ZW`\\|L\\\\)G!t[b+NDW~T7XVYZ8f5PK*MA@";
 
-var palette = " `~:*i3VOEM";
+var palette = " `~:*iVOEM";
 
 var pow = Math.pow;  // legend says this speeds things up
+
+var GAMMA = 0.45;
 
 if (navigator.getUserMedia) {
   navigator.getUserMedia({audio: false, video: true}, function (stream) {
@@ -88,9 +90,10 @@ function tick() {
   var elapsed = end - start;
   start = end;
 
+  var g = 'GAMMA [+/-] ' + GAMMA.toFixed(2) + '  ';
   var f = Array(W).join(' ') + Math.round(1000/elapsed) + ' FPS';
-  f = f.substr(f.length - W + 1);
-  fps.innerText = f;
+  f = f.substr(f.length - W + g.length);
+  fps.innerText = g + f;
 }
 
 function greyscale(ctx) {
@@ -108,7 +111,7 @@ function greyscale(ctx) {
         }
       }
       var v = (r + g + b) / (255 * N * 3);
-      v = 1 - pow(v, 0.45);
+      v = 1 - pow(v, GAMMA);
       v = (v * palette.length) >> 0;
       v = Math.max(0, Math.min(palette.length - 1, v));
       ascii += palette[v];
@@ -148,6 +151,19 @@ function hiresmono(ctx) {
   }
   return ascii;
 }
+
+window.addEventListener('keydown', function (event) {
+    var key = event.keyCode;
+    var c = String.fromCharCode(key);
+    console.log('DOWN', key, c);
+    if (key == 189 && GAMMA > 0) {
+      GAMMA -= 0.05;
+      console.log('Gamma =', GAMMA);
+    } else if (key == 187) {
+      GAMMA += 0.05;
+      console.log('Gamma =', GAMMA);
+    }
+  }, true);
 
 </script>
 </body>
