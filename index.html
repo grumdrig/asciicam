@@ -56,7 +56,6 @@ function go() {
   if (navigator.getUserMedia) {
     navigator.getUserMedia({audio: false, video: true}, function (stream) {
         video.src = window.URL.createObjectURL(stream);
-        requestAnimationFrame(tick);
       }, function (err) {
         pre.innerText = "KER-BLOOIE!\n\nCouldn't grab the camera feed; not sure why not.\nDid you deny access to it?\nDo you even have a camera attached?";
       })
@@ -64,7 +63,9 @@ function go() {
     pre.innerText = "KER-POW!\n\nIt seems your browser doesn't support webcam video capture.\nTry Google Chrome, perhaps.";
   }
 }
+
 go();
+requestAnimationFrame(tick);
 
 var W = 80;
 var H = 32;
@@ -83,9 +84,9 @@ function tick() {
   var ctx = canvas.getContext('2d');
   ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-  if (!canvas.width) return;
-
-  if (!video.paused)
+  if (!canvas.width)
+    pre.innerText = noise(ctx);
+  else if (!video.paused)
     pre.innerText = greyscale(ctx);
 
   var end = +new Date();
@@ -97,6 +98,18 @@ function tick() {
   var f = Array(W).join(' ') + Math.round(1000/elapsed) + ' FPS';
   f = f.substr(f.length - W + g.length);
   fps.innerText = g + f;
+}
+
+function noise(ctx) {
+  var ascii = "";
+  var palette = "   ```.',";
+  for (var y = 0; y < H; ++y) {
+    for (var x = W-1; x >= 0; --x)
+      ascii += palette[(Math.pow(Math.random(), GAMMA) * palette.length) >> 0];
+    if (y < H-1)
+      ascii += '\n';
+  }
+  return ascii;
 }
 
 function greyscale(ctx) {
@@ -158,13 +171,11 @@ function hiresmono(ctx) {
 window.addEventListener('keydown', function (event) {
     var key = event.keyCode;
     var c = String.fromCharCode(key);
-    console.log('DOWN', key, c);
+    //console.log('DOWN', key, c);
     if (key === 189 && GAMMA > 0) {
       GAMMA -= 0.05;
-      console.log('Gamma =', GAMMA);
     } else if (key === 187) {
       GAMMA += 0.05;
-      console.log('Gamma =', GAMMA);
     } else if (c === 'P') {
       if (video.paused) video.play(); else video.pause();
     }
