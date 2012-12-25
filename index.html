@@ -46,20 +46,7 @@ var fps = document.querySelector('#fps');
 
 var monos = " ,._-ivg-cis=ezm'!/2!]/d/(/KY4ZW`\\|L\\\\)G!t[b+NDW~T7XVYZ8f5PK*MA@";
 
-var densities = [[" ", 0.0000],
-                 ["`", 0.0946],
-                 ["~", 0.2195],
-                 [":", 0.3227],
-                 ["*", 0.4096],
-                 ["i", 0.5059],
-                 ["3", 0.6073],
-                 ["V", 0.7038],
-                 ["O", 0.7898],
-                 ["E", 0.9036],
-                 ["W", 0.9528],
-                 ["M", 1.0000],
-                 ['ERRR', 100],
-                 ];
+var palette = " `~:*i3VOEM";
 
 var pow = Math.pow;  // legend says this speeds things up
 
@@ -95,7 +82,7 @@ function tick() {
 
   if (!canvas.width) return;
 
-  pre.innerText = hiresmono(ctx);
+  pre.innerText = greyscale(ctx);
 
   var end = +new Date();
   var elapsed = end - start;
@@ -110,7 +97,7 @@ function greyscale(ctx) {
   var ascii = "";
   var pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
   for (var y = 0; y < H; ++y) {
-    for (var x = 0; x < W; ++x) {
+    for (var x = W-1; x >= 0; --x) {
       var r = 0, g = 0, b = 0;
       for (var j = 0; j < SY; ++j) {
         for (var i = 0; i < SX; ++i) {
@@ -122,13 +109,9 @@ function greyscale(ctx) {
       }
       var v = (r + g + b) / (255 * N * 3);
       v = 1 - pow(v, 0.45);
-      for (var id = 0; id < densities.length-1; ++id) {
-        if (v + v < densities[id][1] + densities[id+1][1]) {
-          var c = densities[id][0];
-          break;
-        }
-      }
-      ascii += c;
+      v = (v * palette.length) >> 0;
+      v = Math.max(0, Math.min(palette.length - 1, v));
+      ascii += palette[v];
     }
     if (y < H-1)
       ascii += '\n';
@@ -153,6 +136,7 @@ function hiresmono(ctx) {
       }
       var threshold = (Math.max.apply(null, bins) + 
                        Math.min.apply(null, bins)) / 2;
+      threshold = SY * SX * 6;
       var mask = 0;
       for (var b = 0; b < 6; ++b)
         if (bins[b] > threshold)
