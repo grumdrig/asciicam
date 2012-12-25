@@ -9,7 +9,7 @@ video, canvas { display: none; }
   width: 100%;
   text-align: center;
 }
-pre {
+#ascii, #fps {
   display: inline-block;
   margin: 0 auto;
   padding: 0;
@@ -52,19 +52,19 @@ var pow = Math.pow;  // legend says this speeds things up
 
 var GAMMA = 0.45;
 
-if (navigator.getUserMedia) {
-  navigator.getUserMedia({audio: false, video: true}, function (stream) {
-      video.src = window.URL.createObjectURL(stream);
-      video.onloadedmetadata = function(e) {
-        console.log("META", e)
-      };
-      requestAnimationFrame(tick);
-    }, function (err) {
-      pre.innerText = "KER-BLOOIE!\n\nCouldn't grab the camera feed; not sure why not.\nDid you deny access to it?\nDo you even have a camera attached?";
-    })
-} else {
-  pre.innerText = "KER-POW!\n\nIt seems your browser doesn't support webcam video capture.\nTry Google Chrome, perhaps.";
+function go() {
+  if (navigator.getUserMedia) {
+    navigator.getUserMedia({audio: false, video: true}, function (stream) {
+        video.src = window.URL.createObjectURL(stream);
+        requestAnimationFrame(tick);
+      }, function (err) {
+        pre.innerText = "KER-BLOOIE!\n\nCouldn't grab the camera feed; not sure why not.\nDid you deny access to it?\nDo you even have a camera attached?";
+      })
+      } else {
+    pre.innerText = "KER-POW!\n\nIt seems your browser doesn't support webcam video capture.\nTry Google Chrome, perhaps.";
+  }
 }
+go();
 
 var W = 80;
 var H = 32;
@@ -72,6 +72,7 @@ var SX = 1, SY = 1, N = 1;
 var start = +new Date();
 function tick() {
   requestAnimationFrame(tick);
+
   if (canvas.width != video.videoWidth) {
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
@@ -84,13 +85,15 @@ function tick() {
 
   if (!canvas.width) return;
 
-  pre.innerText = greyscale(ctx);
+  if (!video.paused)
+    pre.innerText = greyscale(ctx);
 
   var end = +new Date();
   var elapsed = end - start;
   start = end;
 
-  var g = 'GAMMA [+/-] ' + GAMMA.toFixed(2) + '  ';
+  var g = 'GAMMA [+/-] ' + GAMMA.toFixed(2) + '    ';
+  g += (video.paused ? '[P]LAY ' : '[P]AUSE') + '    ';
   var f = Array(W).join(' ') + Math.round(1000/elapsed) + ' FPS';
   f = f.substr(f.length - W + g.length);
   fps.innerText = g + f;
@@ -156,12 +159,14 @@ window.addEventListener('keydown', function (event) {
     var key = event.keyCode;
     var c = String.fromCharCode(key);
     console.log('DOWN', key, c);
-    if (key == 189 && GAMMA > 0) {
+    if (key === 189 && GAMMA > 0) {
       GAMMA -= 0.05;
       console.log('Gamma =', GAMMA);
-    } else if (key == 187) {
+    } else if (key === 187) {
       GAMMA += 0.05;
       console.log('Gamma =', GAMMA);
+    } else if (c === 'P') {
+      if (video.paused) video.play(); else video.pause();
     }
   }, true);
 
