@@ -54,16 +54,41 @@ var GAMMA = 0.45;
 var MESSAGE;
 
 function go() {
-  MESSAGE = "SKZZZTssTKHHHKHHhhh\n\nAttempting to access camera feed...";
+  MESSAGE = 
+    "   _______  __ __________________________________  ____  ____  __   \n" +
+    "  /  __/  / _//__  /__  /_   _/  __/  __/_   _/  / _/ /_/ / /_/ /\\  \n" +
+    " /__  /    \\ /  __/  __/ /  //__  /__  /\\/  //    \\/ __  / __  /_/_ \n" +
+    "/____/__/\\__|____/____/ /__//____/____/ /__//__/\\__|/ /_/_/ /_/_/_/\\\n" +
+    "\\____\\__\\/\\_\\____\\____\\/\\__\\\\____\\____ /\\__\\\\__\\/\\__\\/\\_\\_\\/\\_\\_\\_\\/\n" +
+    "                                                                    \n\n" +
+    "Attempting to access camera feed.\n" +
+    "Click the 'Allow' button up above.";
   if (navigator.getUserMedia) {
     navigator.getUserMedia({audio: false, video: true}, function (stream) {
         video.src = window.URL.createObjectURL(stream);
         MESSAGE = null;
       }, function (err) {
-        MESSAGE = "KER-BLOOIE!\n\nCouldn't grab the camera feed; not sure why not.\nDid you deny access to it?\nDo you even have a camera attached?";
+        MESSAGE = 
+          "   __  __ ________         ___  __   ____  ____  ________  __ \n" +
+          "  /  / _//  __/  , \\ ____ / , \\/  /\\/    \\/    \\/  /  __/\\/ /\\\n" +
+          " /    \\ /  __/     //___// ,  /  /_/  O  /  O  /  /  __/\\/_/ /\n" +
+          "/__/\\__|____/__/\\__\\\\___/____/____/\\____/\\____/__/____/\\/_/\\/ \n" +
+          "\\__\\/\\__\\___\\__\\/\\__\\   \\__\\/\\____\\/\\____/\\___\\__\\____\\/\\_\\/  \n" +
+          "                                                              \n\n" +
+          "Couldn't grab the camera feed; not sure why not.\n" +
+          "Did you deny access to it?\n" + 
+          "Do you even have a camera attached?";
       })
-      } else {
-    MESSAGE = "KER-POW!\n\nIt seems your browser doesn't support webcam video capture.\nTry Google Chrome, perhaps.";
+  } else {
+    MESSAGE = 
+      "   __  __ ________         ___  ____  _  _  __  __ \n" +
+      "  /  / _//  __/  , \\ ____ / , \\/    \\| |/ |/ /\\/ /\\\n" +
+      " /    \\ /  __/     //___//  __/  O  /|      / /_/ /\n" +
+      "/__/\\__|____/__/\\__\\\\___/__/ _\\____/ |__/__/ /_/\\/ \n" +
+      "\\__\\/\\__\\___\\__\\/\\__\\   \\__\\/  \\___/ \\__\\__\\/\\_\\/  \n" +
+      "                                                   \n\n" +
+      "It seems your browser doesn't support webcam video capture.\n" + 
+      "Try Google Chrome, perhaps.";
   }
 }
 
