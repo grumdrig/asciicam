@@ -31,7 +31,7 @@ video, canvas { display: none; }
 <pre id="ascii"></pre><br>
 <div id="fps"></div>
 </div>
-<canvas></canvas>
+<canvas width=80 height=32></canvas>
 <video autoplay>vid</video>
 
 <script>
@@ -101,24 +101,16 @@ function go() {
 go();
 requestAnimationFrame(tick);
 
-var W = 80;
-var H = 32;
-var SX = 1, SY = 1, N = 1;
+var W = canvas.width;
+var H = canvas.height;
 var start = +new Date();
 function tick() {
   requestAnimationFrame(tick);
 
-  if (canvas.width != video.videoWidth) {
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    SX = (canvas.width / W) >> 0;
-    SY = (canvas.height / H) >> 0;
-    N = SX * SY;
-  }
   var ctx = canvas.getContext('2d');
   ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-  if (MESSAGE || !canvas.width)
+  if (MESSAGE || !video.videoWidth)
     pre.innerText = noise(ctx);
   else if (!video.paused)
     pre.innerText = greyscale(ctx);
@@ -130,7 +122,7 @@ function tick() {
   var f = Array(3).join('0') + Math.round(1000/elapsed) + ' FPS';
   f = f.substr(f.length - 7);
   var g = 'GAMMA [+/-] ' + GAMMA.toFixed(2) + ' ' + Array(56).join('.') + ' ' + f;
-  if (canvas.width)
+  if (video.videoWidth)
     g = embedstr(g, video.paused ? ' UN[P]AUSE ' : '.. [P]AUSE ', '');
   fps.innerHTML = g;
 }
@@ -179,16 +171,11 @@ function greyscale(ctx) {
   var pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
   for (var y = 0; y < H; ++y) {
     for (var x = W-1; x >= 0; --x) {
-      var r = 0, g = 0, b = 0;
-      for (var j = 0; j < SY; ++j) {
-        for (var i = 0; i < SX; ++i) {
-          var p = 4 * ((x * SX + i) + canvas.width * (y * SY + j));
-          r += pixels.data[p++];
-          g += pixels.data[p++];
-          b += pixels.data[p];
-        }
-      }
-      var v = (r + g + b) / (255 * N * 3);
+      var p = 4 * (x + pixels.width * y);
+      v += pixels.data[p++];
+      v += pixels.data[p++];
+      v += pixels.data[p++];
+      var v = v / (255 * 3);
       v = 1 - pow(v, GAMMA);
       v = (v * palette.length) >> 0;
       v = Math.max(0, Math.min(palette.length - 1, v));
