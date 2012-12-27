@@ -136,7 +136,6 @@ function noise(ctx) {
   var t = (((+new Date() % C) / C) - P) / (1-P);
   if (t > 0) {
     msgline = ((msgline + H - t * H) >> 0) % H;
-    console.log(msgline);
     var skzzt = 3;
   } else {
     var skzzt = 1;
