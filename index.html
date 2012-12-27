@@ -86,6 +86,7 @@ var fps = document.querySelector('#fps');
 var pow = Math.pow;  // legend says this speeds things up
 
 var GAMMA = 0.45;
+var HREVERSE = true;
 var MESSAGE;
 
 function go() {
@@ -123,11 +124,14 @@ function tick() {
   var elapsed = end - start;
   start = end;
 
-  var f = Array(3).join('0') + Math.round(1000/elapsed) + ' FPS';
-  f = f.substr(f.length - 7);
+  var f = Array(2).join('0') + Math.round(1000/elapsed) + ' FPS';
+  f = f.substr(f.length - 6);
   var g = 'GAMMA [+/-] ' + GAMMA.toFixed(2) + ' ' + Array(56).join('.') + ' ' + f;
-  if (video.videoWidth)
-    g = embedstr(g, video.paused ? ' UN[P]AUSE ' : '.. [P]AUSE ', '');
+  if (video.videoWidth) {
+    var controls = video.paused ? '[p]ause' : '[P]AUSE';
+    controls += ' .. ' + (HREVERSE ? '[h]oriz' : '[H]ORIZ');
+    g = embedstr(g, controls, ' ');
+  }
   fps.innerHTML = g;
 }
 
@@ -148,7 +152,7 @@ function noise(ctx) {
   //var palette = "   ```.',";
   for (var y = 0; y < H; ++y) {
     var line = "";
-    for (var x = W-1; x >= 0; --x) {
+    for (var x = 0; x < W; ++x) {
       var v = Math.random()
       v = 1 - pow(v, GAMMA);
       line += palette[(v * palette.length) >> 0];  
@@ -173,8 +177,9 @@ function greyscale(ctx) {
   var ascii = "";
   var pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
   for (var y = 0; y < H; ++y) {
-    for (var x = W-1; x >= 0; --x) {
-      var p = 4 * (x + pixels.width * y);
+    for (var x = 0; x < W; ++x) {
+      var rx = HREVERSE ? W-1-x : x;
+      var p = 4 * (rx + pixels.width * y);
       v += pixels.data[p++];
       v += pixels.data[p++];
       v += pixels.data[p++];
@@ -200,6 +205,8 @@ window.addEventListener('keydown', function (event) {
       GAMMA += 0.05;
     } else if (c === 'P') {
       if (video.paused) video.play(); else video.pause();
+    } else if (c === 'H') {
+      HREVERSE = !HREVERSE;
     }
   }, true);
 
