@@ -3,7 +3,7 @@
 <style>
 * { font: 14px monospace; }
 body { width: 100%; }
-video, canvas { display: none; }
+XXvideo, XXcanvas { display: none; }
 #outer {
   margin: 0 auto;
   width: 100%;
@@ -135,29 +135,45 @@ function tick() {
   fps.innerHTML = g;
 }
 
+var angle = Math.random() * Math.PI;
+var cos = Math.cos(angle);
+var sin = Math.sin(angle);
+var amp = 1 + Math.random() * 10;
+var rate = 50 + 500 * Math.random();
+
 function noise(ctx) {
   var ascii = "";
   var msg = (MESSAGE||"").split('\n');
   var msgline = (H - msg.length) >> 1;
   var C = 5000;
   var P = 0.75;
+  var topline = 0;
   var t = (((+new Date() % C) / C) - P) / (1-P);
   if (t > 0) {
-    msgline = ((msgline + H - t * H) >> 0) % H;
+    var topline = (H - t * H) >> 0;
     var skzzt = 3;
   } else {
+    var topline = 0;
     var skzzt = 1;
   }
-  var palette = " `.',";  
+  var palette = " `.',";
   //var palette = "   ```.',";
   for (var y = 0; y < H; ++y) {
+    var lineno = (H + 1 + y - topline) % (H + 1);
     var line = "";
-    for (var x = 0; x < W; ++x) {
-      var v = Math.random()
-      v = 1 - pow(v, GAMMA);
-      line += palette[(v * palette.length) >> 0];  
+    if (lineno < H) {
+      for (var x = 0; x < W; ++x) {
+        var TAU = 2 * Math.PI;
+        var tx = cos * x/amp - sin * 2*y/amp;
+        var v = Math.random() * 0.6 + 
+          0.4 * (0.5 + 0.5 * Math.sin(tx + (new Date() / rate) % TAU));
+        v = 1 - pow(v, GAMMA);
+        line += palette[(v * palette.length) >> 0];  
+      }
+      line = embedstr(line, msg[lineno - msgline], ' ', skzzt);
+    } else {
+      line = "";
     }
-    line = embedstr(line, msg[y - msgline], ' ', skzzt);
     ascii += line + '\n';
   }
   return ascii;
