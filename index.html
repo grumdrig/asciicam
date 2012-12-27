@@ -180,10 +180,10 @@ function greyscale(ctx) {
     for (var x = 0; x < W; ++x) {
       var rx = HREVERSE ? W-1-x : x;
       var p = 4 * (rx + pixels.width * y);
-      v += pixels.data[p++];
-      v += pixels.data[p++];
-      v += pixels.data[p++];
-      var v = v / (255 * 3);
+      var r = pixels.data[p++];
+      var g = pixels.data[p++];
+      var b = pixels.data[p++];
+      var v = (r+g+b) / (255 * 3);
       v = 1 - pow(v, GAMMA);
       v = (v * palette.length) >> 0;
       v = Math.max(0, Math.min(palette.length - 1, v));
