@@ -18,15 +18,16 @@ video, canvas { display: none; }
   text-align: center;
 }
 </style>
-</head>
-<body>
-<pre id=title>
+<script id=title type=ascii-art>
    ___  ________________   _  _  __________  ________  __  ____ 
   /   |/  __/  __/  /  /\ | |/ |/ /  __/ , \/  __/   \/  |/   /\
  / ^  /__  /  /_/  /  / / |      /  __/ ,  /  /_/ ^  /       / /
 /_/|_/____/____/__/__/ /  |__/__/____/____/____/_/|_/__/_/__/ / 
 \_\\_\____\____\__\__\/   \__\\__\____\___\____\_\\_\__\_\__\/  
-</pre>
+                                                                
+</script>
+</head>
+<body>
 <div id="outer">
 <pre id="ascii"></pre><br>
 <div id="fps"></div>
@@ -61,13 +62,9 @@ var MESSAGE;
 
 function go() {
   MESSAGE = 
-    "   _______  __ __________________________________  ____  ____  __   \n" +
-    "  /  __/  / _//__  /__  /_   _/  __/  __/_   _/  / _/ /_/ / /_/ /\\  \n" +
-    " /__  /    \\ /  __/  __/ /  //__  /__  /\\/  //    \\/ __  / __  /_/_ \n" +
-    "/____/__/\\__|____/____/ /__//____/____/ /__//__/\\__|/ /_/_/ /_/_/_/\\\n" +
-    "\\____\\__\\/\\_\\____\\____\\/\\__\\\\____\\____ /\\__\\\\__\\/\\__\\/\\_\\_\\/\\_\\_\\_\\/\n" +
-    "                                                                    \n\n" +
-    "Attempting to access camera feed.\n" +
+    document.querySelector('#title').innerText +
+    "\n\n...FFFFthhhhhh...SKZZZTssTKHHHKHHhhh...hhhSHHHHHHHhhhhFFFFfff...\n\n" +
+    "Attempting to establish video downlink...\n" +
     "Click the 'Allow' button up above.";
   if (navigator.getUserMedia) {
     navigator.getUserMedia({audio: false, video: true}, function (stream) {
