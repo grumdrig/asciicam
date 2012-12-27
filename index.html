@@ -25,6 +25,34 @@ video, canvas { display: none; }
 /_/|_/____/____/__/__/ /  |__/__/____/____/____/_/|_/__/_/__/ / 
 \_\\_\____\____\__\__\/   \__\\__\____\___\____\_\\_\__\_\__\/  
                                                                 
+
+...FFFFthhhhhh...SKZZZTssTKHHHKHHhhh...hhhSHHHHHHHhhhhFFFFfff...
+
+Attempting to establish video downlink...
+Click the 'Allow' button up above.
+</script>
+<script id=nocamera type=ascii-art>
+   __  __ ________         ___  __   ____  ____  ________  __ 
+  /  / _//  __/  , \ ____ / , \/  /\/    \/    \/  /  __/\/ /\
+ /    \ /  __/     //___// ,  /  /_/  O  /  O  /  /  __/\/_/ /
+/__/\__|____/__/\__\\___/____/____/\____/\____/__/____/\/_/\/ 
+\__\/\__\___\__\/\__\   \__\/\____\/\____/\___\__\____\/\_\/  
+                                                              
+
+Couldn't grab the camera feed; not sure why not.
+Did you deny access to it?
+Do you even have a camera attached?
+</script>
+<script id=nosupport type=ascii-art>
+   __  __ ________         ___  ____  _  _  __  __ 
+  /  / _//  __/  , \ ____ / , \/    \| |/ |/ /\/ /\
+ /    \ /  __/     //___//  __/  O  /|      / /_/ /
+/__/\__|____/__/\__\\___/__/ _\____/ |__/__/ /_/\/ 
+\__\/\__\___\__\/\__\   \__\/  \___/ \__\__\/\_\/  
+                                                   
+
+It seems your browser doesn't support webcam video capture.
+Try Google Chrome, perhaps.
 </script>
 </head>
 <body>
@@ -61,37 +89,16 @@ var GAMMA = 0.45;
 var MESSAGE;
 
 function go() {
-  MESSAGE = 
-    document.querySelector('#title').innerText +
-    "\n\n...FFFFthhhhhh...SKZZZTssTKHHHKHHhhh...hhhSHHHHHHHhhhhFFFFfff...\n\n" +
-    "Attempting to establish video downlink...\n" +
-    "Click the 'Allow' button up above.";
+  MESSAGE = document.querySelector('#title').innerText;
   if (navigator.getUserMedia) {
     navigator.getUserMedia({audio: false, video: true}, function (stream) {
         video.src = window.URL.createObjectURL(stream);
         MESSAGE = null;
       }, function (err) {
-        MESSAGE = 
-          "   __  __ ________         ___  __   ____  ____  ________  __ \n" +
-          "  /  / _//  __/  , \\ ____ / , \\/  /\\/    \\/    \\/  /  __/\\/ /\\\n" +
-          " /    \\ /  __/     //___// ,  /  /_/  O  /  O  /  /  __/\\/_/ /\n" +
-          "/__/\\__|____/__/\\__\\\\___/____/____/\\____/\\____/__/____/\\/_/\\/ \n" +
-          "\\__\\/\\__\\___\\__\\/\\__\\   \\__\\/\\____\\/\\____/\\___\\__\\____\\/\\_\\/  \n" +
-          "                                                              \n\n" +
-          "Couldn't grab the camera feed; not sure why not.\n" +
-          "Did you deny access to it?\n" + 
-          "Do you even have a camera attached?";
+        MESSAGE = document.querySelector('#nocamera').innerText;
       })
   } else {
-    MESSAGE = 
-      "   __  __ ________         ___  ____  _  _  __  __ \n" +
-      "  /  / _//  __/  , \\ ____ / , \\/    \\| |/ |/ /\\/ /\\\n" +
-      " /    \\ /  __/     //___//  __/  O  /|      / /_/ /\n" +
-      "/__/\\__|____/__/\\__\\\\___/__/ _\\____/ |__/__/ /_/\\/ \n" +
-      "\\__\\/\\__\\___\\__\\/\\__\\   \\__\\/  \\___/ \\__\\__\\/\\_\\/  \n" +
-      "                                                   \n\n" +
-      "It seems your browser doesn't support webcam video capture.\n" + 
-      "Try Google Chrome, perhaps.";
+    MESSAGE = document.querySelector('#nosupport').innerText;
   }
 }
 
