@@ -122,7 +122,7 @@ function tick() {
 
   var f = Array(2).join('0') + Math.round(1000/elapsed) + ' FPS';
   f = f.substr(f.length - 6);
-  var g = 'GAMMA [+/-] ' + GAMMA.toFixed(2) + ' ' + Array(56).join('.') + ' ' + f;
+  var g = 'BRITE [-/+] ' + GAMMA.toFixed(2) + ' ' + Array(56).join('.') + ' ' + f;
   if (video.videoWidth) {
     var controls = video.paused ? '[p]ause' : '[P]AUSE';
     controls += ' .. ' + (HREVERSE ? '[h]oriz' : '[H]ORIZ');
@@ -253,9 +253,9 @@ window.addEventListener('keydown', function (event) {
     var key = event.keyCode;
     var c = String.fromCharCode(key);
     //console.log('DOWN', key, c);
-    if (key === 189 && GAMMA > 0.01) {
+    if (key === 187 && GAMMA > 0.01) {
       GAMMA -= 0.05;
-    } else if (key === 187) {
+    } else if (key === 189) {
       GAMMA += 0.05;
     } else if (c === 'P') {
       if (video.paused) video.play(); else video.pause();
