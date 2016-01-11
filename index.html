@@ -31,9 +31,9 @@ a:hover {
   ___  ________________   _  _  __________  ________  __  ____
   /   |/  __/  __/  /  /\ | |/ |/ /  __/ , \/  __/   \/  |/   /\
  / ^  /__  /  /_/  /  / / |      /  __/ ,  /  /_/ ^  /       / /
-/_/|_/____/____/__/__/ /  |__/__/____/____/____/_/|_/__/_/__/ / 
-\_\\_\____\____\__\__\/   \__\\__\____\___\____\_\\_\__\_\__\/  
-                                                              
+/_/|_/____/____/__/__/ /  |__/__/____/____/____/_/|_/__/_/__/ /
+\_\\_\____\____\__\__\/   \__\\__\____\___\____\_\\_\__\_\__\/
+
 </script>
 <script id=title type=ascii-art>
 Brite &plusmn; _ Tint &#x25cb; _ Horiz &#x25cb; _ Freeze &#x25cb;
@@ -48,8 +48,8 @@ Click the 'Allow' button up above.
 KER-BLOOIE!
 
 Couldn't grab the camera feed; not sure why not.
-Did you deny access to it?
-Do you even have a camera attached?
+
+The error message I got was:
 </script>
 <script id=nosupport type=ascii-art>
 KER-POW!
@@ -69,8 +69,8 @@ Try Google Chrome, perhaps.
 
 <script>
 window.URL = window.URL || window.webkitURL;
-navigator.getUserMedia = 
-  navigator.getUserMedia || 
+navigator.getUserMedia =
+  navigator.getUserMedia ||
   navigator.webkitGetUserMedia ||
   navigator.mozGetUserMedia ||
   navigator.msGetUserMedia;
@@ -93,7 +93,7 @@ var GAMMA = 0.45;
 var HREVERSE = true;
 var MESSAGE;
 
-function msg(id) { MESSAGE = $('#title').innerHTML + $('#' + id).innerHTML }
+function msg(id, andalso) { MESSAGE = $('#title').innerHTML + $('#' + id).innerHTML + (andalso || "")}
 
 function go() {
   msg('skzzt');
@@ -102,7 +102,7 @@ function go() {
         video.src = window.URL.createObjectURL(stream);
         MESSAGE = null;
       }, function (err) {
-        msg('nocamera');
+        msg('nocamera', err.message);
       })
   } else {
     msg('nosupport');
@@ -154,7 +154,7 @@ function Wave(factor) {
             factor * (0.5 + 0.5 * Math.sin(tx + (new Date() / rate) % TAU)));
   }
 }
- 
+
 var wave, ot = 0;
 
 function noise(ctx) {
@@ -183,7 +183,7 @@ function noise(ctx) {
       for (var x = 0; x < W; ++x) {
         var v = wave(Math.random(), x, y);
         v = 1 - Math.pow(v, GAMMA);
-        line += palette[(v * palette.length) >> 0];  
+        line += palette[(v * palette.length) >> 0];
       }
       line = embedstr(line, msg[lineno - msgline], ' ', skzzt);
     } else {
