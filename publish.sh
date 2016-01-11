@@ -1,1 +1,4 @@
-rsync -avz index.html grumdrig.com:www/grumdrig.com/asciicam.html
+#!/bin/sh
+# Publish to appspot.
+appcfg.py update .
+echo See it live at https://asciicam.appspot.com/
