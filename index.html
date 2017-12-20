@@ -98,10 +98,10 @@ function msg(id, andalso) { MESSAGE = $('#title').innerHTML + $('#' + id).innerH
 function go() {
   msg('skzzt');
   if (navigator.getUserMedia) {
-    navigator.getUserMedia({audio: false, video: true}, function (stream) {
+    navigator.getUserMedia({audio: false, video: true, function (stream) {
         video.srcObject = stream;
-        video.setAttribute("playsinline", true);
-        setTimeout(_ => { video.play(); }, 100);
+        video.setAttribute("playsinline", true);  // iOS needs this
+        video.play();                             // ...and this
         MESSAGE = null;
       }, function (err) {
         msg('nocamera', err.message);
