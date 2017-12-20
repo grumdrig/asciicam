@@ -101,8 +101,6 @@ function go() {
     navigator.getUserMedia({audio: false, video: true}, function (stream) {
         video.srcObject = stream;
         video.setAttribute("playsinline", true);
-        video.setAttribute("controls", true);
-        video.setAttribute("autoplay", true);
         setTimeout(_ => { video.play(); }, 100);
         MESSAGE = null;
       }, function (err) {
