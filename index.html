@@ -62,7 +62,7 @@ Try Google Chrome, perhaps.
 <a href=https://bitbucket.org/grumdrig/asciicam>[code]</a>
 <div id="outer">
 <pre id="ascii"></pre><br>
-<div id="fps"></div>
+<pre id="fps"></pre>
 </div>
 <canvas width=80 height=32></canvas>
 <video autoplay></video>
@@ -100,6 +100,10 @@ function go() {
   if (navigator.getUserMedia) {
     navigator.getUserMedia({audio: false, video: true}, function (stream) {
         video.srcObject = stream;
+        video.setAttribute("playsinline", true);
+        video.setAttribute("controls", true);
+        video.setAttribute("autoplay", true);
+        setTimeout(_ => { video.play(); }, 100);
         MESSAGE = null;
       }, function (err) {
         msg('nocamera', err.message);
@@ -257,6 +261,11 @@ function rgb2hsv(r, g, b) {
     v: Math.round(v * 100)
   };
 }
+
+window.addEventListener('touchstart', function() {
+  if (video.paused) video.play(); else video.pause();
+});
+
 
 window.addEventListener('keydown', function (event) {
     var key = event.keyCode;
