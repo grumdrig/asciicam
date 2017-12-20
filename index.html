@@ -99,7 +99,7 @@ function go() {
   msg('skzzt');
   if (navigator.getUserMedia) {
     navigator.getUserMedia({audio: false, video: true}, function (stream) {
-        video.src = window.URL.createObjectURL(stream);
+        video.srcObject = stream;
         MESSAGE = null;
       }, function (err) {
         msg('nocamera', err.message);
