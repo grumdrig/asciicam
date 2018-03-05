@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<head><title>ASCIIcam</title>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>ASCIIcam</title>
 <style>
 * { font: 14px monospace; }
 body { width: 100%; }
@@ -268,10 +271,10 @@ window.addEventListener('touchstart', function() {
 window.addEventListener('keydown', function (event) {
     var key = event.keyCode;
     var c = String.fromCharCode(key);
-    //console.log('DOWN', key, c);
-    if (key === 187 && GAMMA > 0.01) {
+    console.log('DOWN', key, c);
+    if ((key === 187 || key === 61) && GAMMA > 0.01) {  // +
       GAMMA -= 0.05;
-    } else if (key === 189) {
+    } else if (key === 189 || key === 173) {  // -
       GAMMA += 0.05;
     } else if (c === 'P') {
       if (video.paused) video.play(); else video.pause();
