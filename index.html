@@ -72,18 +72,6 @@ Try Google Chrome, perhaps.
 
 <script>
 window.URL = window.URL || window.webkitURL;
-navigator.getUserMedia =
-  navigator.getUserMedia ||
-  navigator.webkitGetUserMedia ||
-  navigator.mozGetUserMedia ||
-  navigator.msGetUserMedia;
-
-window.requestAnimationFrame =
-  window.requestAnimationFrame ||
-  window.webkitRequestAnimationFrame ||
-  window.mozRequestAnimationFrame ||
-  window.oRequestAnimationFrame ||
-  window.msRequestAnimationFrame;
 
 function $(s) { return document.querySelector(s) }
 
@@ -100,15 +88,18 @@ function msg(id, andalso) { MESSAGE = $('#title').innerHTML + $('#' + id).innerH
 
 function go() {
   msg('skzzt');
-  if (navigator.getUserMedia) {
-    navigator.getUserMedia({audio: false, video: true}, function (stream) {
+  if (navigator.mediaDevices.getUserMedia) {
+    navigator.mediaDevices
+      .getUserMedia({audio: false, video: true})
+      .then(stream => {
         video.srcObject = stream;
         video.setAttribute("playsinline", true);  // iOS needs this
         video.play();                             // ...and this
-        MESSAGE = null;
-      }, function (err) {
-        msg('nocamera', err.message);
-      })
+        MESSAGE = "";
+       })
+      .catch(err => {
+          msg('nocamera', err.message);
+      });
   } else {
     msg('nosupport');
   }
