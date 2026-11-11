@@ -92,10 +92,23 @@ function go() {
     navigator.mediaDevices
       .getUserMedia({audio: false, video: true})
       .then(stream => {
-        video.srcObject = stream;
+        // Set these before attaching the stream so autoplay policies allow it
+        video.muted = true;                       // no audio anyway; muted video may autoplay
         video.setAttribute("playsinline", true);  // iOS needs this
-        video.play();                             // ...and this
+        video.srcObject = stream;
         MESSAGE = "";
+        return video.play().catch(err => {
+          // Autoplay was refused (e.g. Safari right after the permission
+          // prompt). Start playback on the next user gesture instead.
+          console.warn('video.play() rejected:', err);
+          var resume = function () {
+            ['click', 'touchend', 'keydown'].forEach(e =>
+              window.removeEventListener(e, resume, true));
+            video.play().catch(e => console.warn('video.play() rejected again:', e));
+          };
+          ['click', 'touchend', 'keydown'].forEach(e =>
+            window.addEventListener(e, resume, true));
+        });
        })
       .catch(err => {
           msg('nocamera', err.message);
@@ -107,6 +120,30 @@ function go() {
 
 go();
 requestAnimationFrame(tick);
+
+// Browsers suspend (or end) camera capture while the tab is hidden, and the
+// video often comes back black. Reconnect when the tab becomes visible again.
+var pausedWhenHidden = false;
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden) {
+    pausedWhenHidden = video.paused;
+    return;
+  }
+  var stream = video.srcObject;
+  var track = stream && stream.getVideoTracks()[0];
+  if (!track) return;  // never got a camera; nothing to restore
+  if (track.readyState === 'ended' || track.muted) {
+    // Capture is gone or still suspended: get a fresh stream
+    stream.getTracks().forEach(t => t.stop());
+    video.srcObject = null;
+    go();
+  } else {
+    // Re-attach the live stream so the element resumes decoding frames
+    video.srcObject = null;
+    video.srcObject = stream;
+    if (!pausedWhenHidden) video.play().catch(e => console.warn(e));
+  }
+});
 
 var W = canvas.width;
 var H = canvas.height;
@@ -255,7 +292,7 @@ function rgb2hsv(r, g, b) {
 }
 
 window.addEventListener('touchstart', function() {
-  if (video.paused) video.play(); else video.pause();
+  if (video.paused) video.play().catch(e => console.warn(e)); else video.pause();
 });
 
 
@@ -268,7 +305,7 @@ window.addEventListener('keydown', function (event) {
     } else if (key === 189 || key === 173) {  // -
       GAMMA += 0.05;
     } else if (c === 'P') {
-      if (video.paused) video.play(); else video.pause();
+      if (video.paused) video.play().catch(e => console.warn(e)); else video.pause();
     } else if (c === 'H') {
       HREVERSE = !HREVERSE;
     }
